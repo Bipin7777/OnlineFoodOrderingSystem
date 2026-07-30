@@ -1,0 +1,63 @@
+{% extends 'canteen/base.html' %}
+{% block title %}Orders{% endblock %}
+{% block content %}
+
+<h2 class="section-title mb-4">Orders</h2>
+
+<form method="get" class="row g-2 mb-4">
+    <div class="col-md-4">
+        <select name="status" class="form-select" onchange="this.form.submit()">
+            <option value="">All Statuses</option>
+            {% for value, label in status_choices %}
+                <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+    </div>
+</form>
+
+<div class="table-responsive">
+    <table class="table bg-white shadow-sm align-middle">
+        <thead>
+            <tr>
+                <th>Order #</th>
+                <th>Customer</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th>Taken By</th>
+                <th>Total</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for order in orders %}
+            <tr>
+                <td>#{{ order.id }}</td>
+                <td>{{ order.user.get_full_name|default:order.user.username }}</td>
+                <td>{{ order.order_date|date:"M d, Y H:i" }}</td>
+                <td><span class="badge badge-status status-{{ order.status }}">{{ order.get_status_display }}</span></td>
+                <td>
+                    {% if order.taken_by %}
+                        {{ order.taken_by.get_full_name|default:order.taken_by.username }}
+                    {% else %}
+                        <span class="text-muted">&mdash;</span>
+                    {% endif %}
+                </td>
+                <td>Rs. {{ order.total_amount }}</td>
+                <td class="d-flex gap-2">
+                    {% if order.status == 'pending' %}
+                        <form method="post" action="{% url 'canteen:staff_take_order' order.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-success">Take Order</button>
+                        </form>
+                    {% endif %}
+                    <a href="{% url 'canteen:order_detail' order.pk %}" class="btn btn-sm btn-outline-secondary">Manage</a>
+                </td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="7" class="text-center text-muted py-4">No orders found.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

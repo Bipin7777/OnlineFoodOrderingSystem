@@ -1,0 +1,65 @@
+{% extends 'canteen/base.html' %}
+{% block title %}Home{% endblock %}
+{% block content %}
+
+<div class="hero mb-5">
+    <div class="row align-items-center">
+        <div class="col-lg-8">
+            <h1 class="display-5">Skip the queue. Order your canteen food online.</h1>
+            <p class="lead mb-4">Browse today's menu, place your order, and pick it up when it's ready &mdash; no more waiting in line during break time.</p>
+            <a href="{% url 'canteen:menu_list' %}" class="btn btn-warning btn-lg text-dark fw-semibold me-2">
+                <i class="bi bi-egg-fried"></i> Browse Menu
+            </a>
+            {% if not user.is_authenticated %}
+                <a href="{% url 'canteen:register' %}" class="btn btn-outline-light btn-lg">Create Account</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<h3 class="section-title mb-3">Today's Popular Items</h3>
+<div class="row g-4">
+    {% for item in featured %}
+        <div class="col-6 col-md-4 col-lg-2">
+            <div class="card food-card">
+                {% if item.image %}
+                    <img src="{{ item.image.url }}" class="card-img-top" alt="{{ item.name }}">
+                {% else %}
+                    <div class="placeholder-img"><i class="bi bi-cup-straw"></i></div>
+                {% endif %}
+                <div class="card-body p-2 text-center">
+                    <p class="mb-0 small fw-semibold">{{ item.name }}</p>
+                    <p class="mb-0 small text-success">Rs. {{ item.price }}</p>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <p class="text-muted">No menu items available yet. Please check back soon.</p>
+    {% endfor %}
+</div>
+
+<div class="row g-4 mt-4">
+    <div class="col-md-4">
+        <div class="card stat-card p-4 h-100">
+            <i class="bi bi-search fs-2 text-success mb-2"></i>
+            <h5>Browse &amp; Search</h5>
+            <p class="text-muted mb-0">Explore the full canteen menu with live availability and prices.</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card p-4 h-100">
+            <i class="bi bi-bag-check fs-2 text-success mb-2"></i>
+            <h5>Order &amp; Pay</h5>
+            <p class="text-muted mb-0">Add items to your cart and pay digitally or on pickup.</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card p-4 h-100">
+            <i class="bi bi-clock-history fs-2 text-success mb-2"></i>
+            <h5>Track in Real Time</h5>
+            <p class="text-muted mb-0">Follow your order from pending to ready-for-pickup.</p>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

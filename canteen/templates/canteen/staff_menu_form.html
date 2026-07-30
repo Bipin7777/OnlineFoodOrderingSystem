@@ -1,0 +1,28 @@
+{% extends 'canteen/base.html' %}
+{% block title %}{% if item %}Edit{% else %}Add{% endif %} Food Item{% endblock %}
+{% block content %}
+
+<h2 class="section-title mb-4">{% if item %}Edit{% else %}Add{% endif %} Food Item</h2>
+
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card shadow-sm p-4">
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                {% for field in form %}
+                    <div class="mb-3">
+                        <label class="form-label">{{ field.label }}</label>
+                        {{ field }}
+                        {% for error in field.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+                <button type="submit" class="btn btn-brand w-100">{% if item %}Save Changes{% else %}Add Item{% endif %}</button>
+            </form>
+        </div>
+        <a href="{% url 'canteen:staff_menu_list' %}" class="d-inline-block mt-3 small"><i class="bi bi-arrow-left"></i> Back to menu list</a>
+    </div>
+</div>
+
+{% endblock %}

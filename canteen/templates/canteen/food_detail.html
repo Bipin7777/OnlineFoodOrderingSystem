@@ -1,0 +1,42 @@
+{% extends 'canteen/base.html' %}
+{% block title %}{{ item.name }}{% endblock %}
+{% block content %}
+
+<div class="row g-4">
+    <div class="col-md-5">
+        {% if item.image %}
+            <img src="{{ item.image.url }}" class="img-fluid rounded-4 shadow-sm" alt="{{ item.name }}">
+        {% else %}
+            <div class="placeholder-img rounded-4" style="height:300px; font-size:4rem;"><i class="bi bi-egg-fried"></i></div>
+        {% endif %}
+    </div>
+    <div class="col-md-7">
+        <h2>{{ item.name }}</h2>
+        <span class="badge bg-light text-dark border mb-2">{{ item.get_category_display }}</span>
+        {% if item.availability %}
+            <span class="badge bg-success mb-2">Available</span>
+        {% else %}
+            <span class="badge bg-secondary mb-2">Sold out</span>
+        {% endif %}
+        <p class="text-muted">{{ item.description|default:"No description available." }}</p>
+        <h3 class="text-success">Rs. {{ item.price }}</h3>
+
+        {% if user.is_authenticated and user.role == 'customer' and item.availability %}
+            <form method="post" action="{% url 'canteen:add_to_cart' item.pk %}" class="d-flex align-items-center gap-2 mt-3">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{% url 'canteen:food_detail' item.pk %}">
+                <label class="mb-0">Qty:</label>
+                <input type="number" name="quantity" value="1" min="1" class="form-control" style="width:90px">
+                <button type="submit" class="btn btn-brand"><i class="bi bi-cart-plus"></i> Add to Cart</button>
+            </form>
+        {% elif not user.is_authenticated %}
+            <a href="{% url 'canteen:login' %}" class="btn btn-outline-secondary mt-3">Login to order</a>
+        {% elif not item.availability %}
+            <p class="text-danger mt-3">This item is currently unavailable.</p>
+        {% endif %}
+
+        <a href="{% url 'canteen:menu_list' %}" class="d-block mt-4 small"><i class="bi bi-arrow-left"></i> Back to menu</a>
+    </div>
+</div>
+
+{% endblock %}

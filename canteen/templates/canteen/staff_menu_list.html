@@ -1,0 +1,53 @@
+{% extends 'canteen/base.html' %}
+{% block title %}Manage Menu{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="section-title mb-0">Manage Menu</h2>
+    <a href="{% url 'canteen:staff_menu_add' %}" class="btn btn-brand"><i class="bi bi-plus-circle"></i> Add Food Item</a>
+</div>
+
+<div class="table-responsive">
+    <table class="table bg-white shadow-sm align-middle">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Availability</th>
+                <th style="width:260px"></th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for item in items %}
+            <tr>
+                <td>{{ item.name }}</td>
+                <td>{{ item.get_category_display }}</td>
+                <td>Rs. {{ item.price }}</td>
+                <td>
+                    {% if item.availability %}
+                        <span class="badge bg-success">Available</span>
+                    {% else %}
+                        <span class="badge bg-secondary">Unavailable</span>
+                    {% endif %}
+                </td>
+                <td class="text-end">
+                    <form method="post" action="{% url 'canteen:staff_menu_toggle' item.pk %}" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-outline-secondary">Toggle</button>
+                    </form>
+                    <a href="{% url 'canteen:staff_menu_edit' item.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
+                    <form method="post" action="{% url 'canteen:staff_menu_delete' item.pk %}" class="d-inline" onsubmit="return confirm('Delete {{ item.name }}?');">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="5" class="text-center text-muted py-4">No food items yet. Add your first item.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}
